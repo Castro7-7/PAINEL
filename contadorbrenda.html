@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eternamente Contando</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #05020a;
+            --card-bg: rgba(20, 10, 35, 0.7);
+            --purple-neon: #a855f7;
+            --purple-glow: rgba(168, 85, 247, 0.4);
+            --text-main: #f3e8ff;
+            --text-muted: #d8b4fe;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Garante que a página não role e trave perfeitamente na viewport */
+        html, body {
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Fundo Dinâmico com Partículas */
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Brilho de fundo ambiente */
+        .ambient-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(126, 34, 206, 0.25) 0%, rgba(5, 2, 10, 0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            pointer-events: none;
+            animation: pulse-glow 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.5; }
+            100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.9; }
+        }
+
+        /* Container Principal */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 1000px;
+            padding: 40px 30px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            border-radius: 30px;
+            box-shadow: 0 0 50px rgba(76, 29, 149, 0.35), inset 0 0 20px rgba(168, 85, 247, 0.05);
+            text-align: center;
+            animation: fadeIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Cabeçalho */
+        .header-icon {
+            font-size: 2.2rem;
+            color: var(--purple-neon);
+            margin-bottom: 12px;
+            text-shadow: 0 0 15px var(--purple-neon);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 30%, var(--purple-neon) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+        }
+
+        p.subtitle {
+            font-size: clamp(0.85rem, 1.4vw, 1rem);
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        /* Contador em Linha Única */
+        .counter-inline {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: clamp(8px, 2vw, 20px);
+            margin-bottom: 35px;
+            background: rgba(10, 5, 20, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            padding: 20px 15px;
+            border-radius: 20px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .time-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0; /* Permite ajuste fluido */
+        }
+
+        .time-value {
+            font-size: clamp(1.4rem, 3.2vw, 2.6rem);
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .time-label {
+            font-size: clamp(0.6rem, 1vw, 0.75rem);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .separator {
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            color: var(--purple-neon);
+            font-weight: 700;
+            opacity: 0.7;
+            margin-bottom: 12px; /* Alinha visualmente com os dígitos */
+        }
+
+        /* Rodapé do Cartão */
+        .footer-quote {
+            font-style: italic;
+            color: rgba(243, 232, 255, 0.6);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(168, 85, 247, 0.15);
+            padding-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .footer-quote i {
+            color: var(--purple-neon);
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+
+        /* Responsividade extra para telas muito pequenas */
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+                padding: 25px 15px;
+            }
+            .counter-inline {
+                gap: 4px;
+                padding: 15px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fundo ambiente -->
+    <div class="ambient-glow"></div>
+
+    <!-- Canvas de Partículas -->
+    <canvas id="particles-js"></canvas>
+
+    <div class="container">
+        <div class="header-icon">
+            <i class="fa-solid fa-infinity"></i>
+        </div>
+        <h1>A quanto tempo se conhecemos?</h1>
+        <p class="subtitle">Cada segundo que passa é eterno e inesquecível.</p>
+
+        <!-- Linha Única do Contador -->
+        <div class="counter-inline">
+            <div class="time-group">
+                <div class="time-value" id="years">00</div>
+                <div class="time-label">Anos</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-group">
+                <div class="time-value" id="months">00</div>
+                <div class="time-label">Meses</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-group">
+                <div class="time-value" id="days">00</div>
+                <div class="time-label">Dias</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-group">
+                <div class="time-value" id="hours">00</div>
+                <div class="time-label">Horas</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-group">
+                <div class="time-value" id="minutes">00</div>
+                <div class="time-label">Minutos</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-group">
+                <div class="time-value" id="seconds">00</div>
+                <div class="time-label">Segundos</div>
+            </div>
+        </div>
+
+        <div class="footer-quote">
+            <i class="fa-solid fa-heart"></i>
+            <span>Contando incansavelmente rumo ao infinito...</span>
+        </div>
+    </div>
+
+    <!-- JavaScript para lógica de tempo e partículas -->
+    <script>
+        // --- 1. CONFIGURAÇÃO DO CONTADOR SEM REINÍCIO ---
+        const OFFSET_DAYS = 102;
+        const OFFSET_HOURS = 17;
+        const OFFSET_MINUTES = 12;
+
+        const totalOffsetMs = ((((OFFSET_DAYS * 24) + OFFSET_HOURS) * 60) + OFFSET_MINUTES) * 60 * 1000;
+
+        let startDateStr = localStorage.getItem('eternal_start_date');
+        let startDate;
+
+        if (!startDateStr) {
+            startDate = new Date().getTime() - totalOffsetMs;
+            localStorage.setItem('eternal_start_date', startDate);
+        } else {
+            startDate = parseInt(startDateStr, 10);
+        }
+
+        function updateCounter() {
+            const now = new Date().getTime();
+            let diff = now - startDate;
+
+            if (diff < 0) diff = 0;
+
+            const secondMs = 1000;
+            const minuteMs = secondMs * 60;
+            const hourMs = minuteMs * 60;
+            const dayMs = hourMs * 24;
+
+            const totalDays = Math.floor(diff / dayMs);
+            const years = Math.floor(totalDays / 365);
+            const months = Math.floor((totalDays % 365) / 30.436875);
+            const days = Math.floor((totalDays % 365) % 30.436875);
+            
+            const hours = Math.floor((diff % dayMs) / hourMs);
+            const minutes = Math.floor((diff % hourMs) / minuteMs);
+            const seconds = Math.floor((diff % minuteMs) / secondMs);
+
+            document.getElementById('years').innerText = String(years).padStart(2, '0');
+            document.getElementById('months').innerText = String(months).padStart(2, '0');
+            document.getElementById('days').innerText = String(days).padStart(2, '0');
+            document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+        }
+
+        updateCounter();
+        setInterval(updateCounter, 1000);
+
+
+        // --- 2. CANVAS DE PARTÍCULAS ---
+        const canvas = document.getElementById('particles-js');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray = [];
+        const numberOfParticles = 55;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.25;
+                this.speedY = (Math.random() - 0.5) * 0.25;
+                this.opacity = Math.random() * 0.6 + 0.2;
+                this.fadeSpeed = Math.random() * 0.012 + 0.004;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                this.opacity += this.fadeSpeed;
+                if (this.opacity > 0.8 || this.opacity < 0.1) {
+                    this.fadeSpeed = -this.fadeSpeed;
+                }
+
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(168, 85, 247, ${this.opacity})`;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#a855f7';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
