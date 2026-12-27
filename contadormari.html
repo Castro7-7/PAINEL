@@ -7,36 +7,75 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{min-height:100svh;display:flex;align-items:center;justify-content:center;
-    background:#0b0b10;color:#f5f5f7;overflow:hidden;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  main{text-align:center;padding:20px}
-  h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;
-    font-size:clamp(20px,5.4vw,46px);letter-spacing:.14em;margin-bottom:42px;
-    opacity:0;animation:fadeIn 1.6s ease .7s forwards}
-  h1 span{
-    background:linear-gradient(100deg,#ffffff 42%,#ff8fab 50%,#ffffff 58%);
+    padding:22px;overflow:hidden;color:#f3eaff;
+    font-family:Georgia,'Times New Roman',serif;
+    background:radial-gradient(900px 600px at 50% 38%,#2a1245 0%,transparent 65%),
+               radial-gradient(700px 500px at 90% 110%,#3b1454 0%,transparent 60%),
+               linear-gradient(170deg,#07030f,#120722 60%,#07030f)}
+  .stars{position:fixed;inset:0;pointer-events:none}
+  .stars i{position:absolute;border-radius:50%;background:#c084fc;
+    box-shadow:0 0 8px 2px rgba(192,132,252,.55);animation:tw 3.4s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:.95;transform:scale(1.25)}}
+  .card{position:relative;width:min(920px,100%);text-align:center;
+    padding:clamp(30px,6vw,56px) clamp(16px,4vw,48px);
+    background:linear-gradient(165deg,rgba(88,28,135,.28),rgba(20,8,38,.72));
+    border:1px solid rgba(192,132,252,.35);border-radius:28px;
+    box-shadow:0 0 60px rgba(147,51,234,.28),inset 0 0 40px rgba(147,51,234,.10);
+    backdrop-filter:blur(8px)}
+  .infinito{font-size:clamp(42px,9vw,64px);line-height:1;color:#c084fc;
+    text-shadow:0 0 22px rgba(192,132,252,.9);animation:pulso 2.6s ease-in-out infinite}
+  @keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  h1{font-weight:400;font-size:clamp(24px,5.6vw,46px);letter-spacing:.12em;
+    line-height:1.25;margin:18px 0 12px;opacity:0;
+    animation:fadeIn 1.6s ease .7s forwards}
+  h1 span{background:linear-gradient(100deg,#ffffff 42%,#ff8fab 50%,#ffffff 58%);
     background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent;
     animation:shine 3.2s ease-in-out 2.4s infinite}
   @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes shine{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}
-  #contador{display:flex;justify-content:center;gap:.55em;white-space:nowrap;
-    font-size:clamp(19px,5.6vw,58px);font-variant-numeric:tabular-nums}
-  .unidade{display:flex;flex-direction:column;align-items:center;gap:10px}
-  .rotulo{font-size:clamp(8px,1.7vw,13px);letter-spacing:.22em;color:#b9b9c4}
-  .numero{line-height:1}
+  .sub{font-style:italic;color:#d8b4fe;font-size:clamp(14px,3.2vw,19px)}
+  .pilula{margin:34px auto 8px;padding:20px 10px 16px;max-width:820px;
+    background:rgba(8,3,18,.72);border:1px solid rgba(192,132,252,.30);
+    border-radius:22px;box-shadow:inset 0 0 30px rgba(147,51,234,.16)}
+  #contador{display:flex;justify-content:center;align-items:flex-start;
+    gap:.28em;white-space:nowrap;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:clamp(17px,5vw,50px);font-variant-numeric:tabular-nums}
+  .unidade{display:flex;flex-direction:column;align-items:center;gap:9px}
+  .rotulo{font-family:Georgia,serif;font-size:clamp(7px,1.6vw,12px);
+    letter-spacing:.20em;color:#c4a6e8}
+  .numero{line-height:1;color:#fff;text-shadow:0 0 16px rgba(192,132,252,.75)}
+  .sep{color:#a855f7;line-height:1.55;text-shadow:0 0 10px rgba(168,85,247,.8)}
+  .rodape{margin-top:26px;padding-top:20px;border-top:1px solid rgba(192,132,252,.22);
+    font-style:italic;color:#cbb3e8;font-size:clamp(13px,3vw,17px)}
+  .coracao{color:#c084fc;display:inline-block;animation:beat 1.6s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.3)}45%{transform:scale(1.05)}}
 </style>
 </head>
 <body>
-<main>
+<div class="stars" id="stars"></div>
+<main class="card">
+  <div class="infinito">∞</div>
   <h1><span>A QUANTO TEMPO A GENTE SE CONHECE</span></h1>
-  <div id="contador" aria-label="Tempo desde que conheci a Mariana"></div>
+  <p class="sub">Cada segundo que passa é eterno e inesquecível.</p>
+  <div class="pilula">
+    <div id="contador" aria-label="Tempo desde que conheci a Mariana"></div>
+  </div>
+  <p class="rodape"><span class="coracao">♥</span> Contando incansavelmente rumo ao infinito...</p>
 </main>
 <script>
   const start = new Date('2026-12-21T19:41:00-03:00');
   const rotulos = ['ANO','MES','DIA','HORAS','MINUTOS','SEGUNDOS','MICRO SEGUNDOS'];
   const el = document.getElementById('contador');
-  const numeros = rotulos.map(rotulo => {
+  const numeros = [];
+  rotulos.forEach((rotulo, i) => {
+    if(i > 0){
+      const sep = document.createElement('div');
+      sep.className = 'sep';
+      sep.textContent = ':';
+      el.appendChild(sep);
+    }
     const unidade = document.createElement('div');
     unidade.className = 'unidade';
     const r = document.createElement('div');
@@ -46,7 +85,7 @@
     n.className = 'numero';
     unidade.append(r, n);
     el.appendChild(unidade);
-    return n;
+    numeros.push(n);
   });
   const pad = (n, casas = 2) => String(n).padStart(casas,'0');
   function tick(){
@@ -66,11 +105,18 @@
     }
     if(meses < 0){ meses += 12; anos--; }
     const micros = Math.floor(now.getMilliseconds() * 1000);
-    const valores = [anos, pad(meses), pad(dias), pad(horas), pad(minutos), pad(segundos), pad(micros, 6)];
+    const valores = [pad(anos), pad(meses), pad(dias), pad(horas), pad(minutos), pad(segundos), pad(micros, 6)];
     valores.forEach((valor, i) => { numeros[i].textContent = valor; });
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+  const stars = document.getElementById('stars');
+  for(let i=0;i<70;i++){
+    const el=document.createElement('i');
+    const sz=(Math.random()*2.4+1).toFixed(1);
+    el.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-delay:${(Math.random()*3.4).toFixed(2)}s`;
+    stars.appendChild(el);
+  }
 </script>
 </body>
 </html>
