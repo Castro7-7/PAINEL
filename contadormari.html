@@ -104,8 +104,8 @@
       meses--;
     }
     if(meses < 0){ meses += 12; anos--; }
-    const micros = Math.floor(now.getMilliseconds() * 1000);
-    const valores = [pad(anos), pad(meses), pad(dias), pad(horas), pad(minutos), pad(segundos), pad(micros, 6)];
+    const micros = Math.floor(now.getMilliseconds() / 10);
+    const valores = [pad(anos), pad(meses), pad(dias), pad(horas), pad(minutos), pad(segundos), pad(micros)];
     valores.forEach((valor, i) => { numeros[i].textContent = valor; });
     requestAnimationFrame(tick);
   }
