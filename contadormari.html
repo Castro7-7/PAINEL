@@ -9,16 +9,46 @@
   body{min-height:100svh;display:flex;align-items:center;justify-content:center;
     background:#0b0b10;color:#f5f5f7;overflow:hidden;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  #contador{white-space:nowrap;font-size:clamp(20px,6.2vw,64px);
-    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  main{text-align:center;padding:20px}
+  h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;
+    font-size:clamp(20px,5.4vw,46px);letter-spacing:.14em;margin-bottom:42px;
+    opacity:0;animation:fadeIn 1.6s ease .7s forwards}
+  h1 span{
+    background:linear-gradient(100deg,#ffffff 42%,#ff8fab 50%,#ffffff 58%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:shine 3.2s ease-in-out 2.4s infinite}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes shine{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}
+  #contador{display:flex;justify-content:center;gap:.55em;white-space:nowrap;
+    font-size:clamp(19px,5.6vw,58px);font-variant-numeric:tabular-nums}
+  .unidade{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .rotulo{font-size:clamp(8px,1.7vw,13px);letter-spacing:.22em;color:#b9b9c4}
+  .numero{line-height:1}
 </style>
 </head>
 <body>
-<div id="contador" aria-label="Tempo desde que conheci a Mariana"></div>
+<main>
+  <h1><span>A QUANTO TEMPO A GENTE SE CONHECE</span></h1>
+  <div id="contador" aria-label="Tempo desde que conheci a Mariana"></div>
+</main>
 <script>
   const start = new Date('2026-12-21T19:41:00-03:00');
+  const rotulos = ['ANO','MES','DIA','HORAS','MINUTOS','SEGUNDOS','MICRO SEGUNDOS'];
   const el = document.getElementById('contador');
-  const pad = n => String(n).padStart(2,'0');
+  const numeros = rotulos.map(rotulo => {
+    const unidade = document.createElement('div');
+    unidade.className = 'unidade';
+    const r = document.createElement('div');
+    r.className = 'rotulo';
+    r.textContent = rotulo;
+    const n = document.createElement('div');
+    n.className = 'numero';
+    unidade.append(r, n);
+    el.appendChild(unidade);
+    return n;
+  });
+  const pad = (n, casas = 2) => String(n).padStart(casas,'0');
   function tick(){
     const now = new Date();
     let anos = now.getFullYear() - start.getFullYear();
@@ -35,9 +65,12 @@
       meses--;
     }
     if(meses < 0){ meses += 12; anos--; }
-    el.textContent = [anos, pad(meses), pad(dias), pad(horas), pad(minutos), pad(segundos)].join(' ');
+    const micros = Math.floor(now.getMilliseconds() * 1000);
+    const valores = [anos, pad(meses), pad(dias), pad(horas), pad(minutos), pad(segundos), pad(micros, 6)];
+    valores.forEach((valor, i) => { numeros[i].textContent = valor; });
+    requestAnimationFrame(tick);
   }
-  tick(); setInterval(tick, 250);
+  requestAnimationFrame(tick);
 </script>
 </body>
 </html>
