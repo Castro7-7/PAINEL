@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contador — Mariana</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100svh;display:flex;align-items:center;justify-content:center;
+    background:#0b0b10;color:#f5f5f7;overflow:hidden;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  #contador{white-space:nowrap;font-size:clamp(20px,6.2vw,64px);
+    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div id="contador" aria-label="Tempo desde que conheci a Mariana"></div>
+<script>
+  const start = new Date('2026-12-21T19:41:00-03:00');
+  const el = document.getElementById('contador');
+  const pad = n => String(n).padStart(2,'0');
+  function tick(){
+    const now = new Date();
+    let anos = now.getFullYear() - start.getFullYear();
+    let meses = now.getMonth() - start.getMonth();
+    let dias = now.getDate() - start.getDate();
+    let horas = now.getHours() - start.getHours();
+    let minutos = now.getMinutes() - start.getMinutes();
+    let segundos = now.getSeconds() - start.getSeconds();
+    if(segundos < 0){ segundos += 60; minutos--; }
+    if(minutos < 0){ minutos += 60; horas--; }
+    if(horas < 0){ horas += 24; dias--; }
+    if(dias < 0){
+      dias += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      meses--;
+    }
+    if(meses < 0){ meses += 12; anos--; }
+    el.textContent = [anos, pad(meses), pad(dias), pad(horas), pad(minutos), pad(segundos)].join(' ');
+  }
+  tick(); setInterval(tick, 250);
+</script>
+</body>
+</html>
