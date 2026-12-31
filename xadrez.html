@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xadrez — DN Castro Lab</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: system-ui, sans-serif; }
+  body { background: #0b0b10; color: #eee; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 12px; }
+  h1 { font-size: 20px; }
+  #status { font-size: 15px; color: #c9a7ff; min-height: 20px; text-align: center; }
+  #relogios { display: flex; gap: 12px; width: min(92vw, 480px); justify-content: space-between; }
+  .relogio { background: #1a1a24; border-radius: 10px; padding: 8px 14px; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .relogio.ativo { outline: 2px solid #a855f7; }
+  #tabuleiro { display: grid; grid-template-columns: repeat(8, 1fr); width: min(92vw, 480px); aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
+  .casa { display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 8vw, 44px); cursor: pointer; user-select: none; }
+  .clara { background: #e8d0b3; } .escura { background: #9a6b4f; }
+  .selecionada { outline: 3px solid #a855f7; outline-offset: -3px; }
+  .destino { box-shadow: inset 0 0 0 4px rgba(168,85,247,.7); }
+  .branca { color: #fff; text-shadow: 0 1px 2px #000; } .preta { color: #111; text-shadow: 0 1px 2px #fff8; }
+  button { background: #a855f7; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  #lado { display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+<h1>♟️ Xadrez — DN Castro Lab ☣️</h1>
+<div id="status">Conectando...</div>
+<div id="relogios">
+  <div class="relogio" id="rel-b">♔ 10:00</div>
+  <div class="relogio" id="rel-p">♚ 10:00</div>
+</div>
+<div id="tabuleiro"></div>
+<div id="lado">
+  <button id="btn-brancas">Jogar de brancas</button>
+  <button id="btn-pretas">Jogar de pretas</button>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+const sala = params.get('sala') || 'geral';
+const nome1 = params.get('p1') || 'Jogador 1';
+const nome2 = params.get('p2') || 'Jogador 2';
+const jogo = new Chess();
+let meuLado = null; // 'w' ou 'b'
+let selecionada = null;
+let tempos = { w: 600, b: 600 };
+let ultimoTick = Date.now();
+let fim = false;
+const pecas = { k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+const tab = document.getElementById('tabuleiro');
+const statusEl = document.getElementById('status');
+
+function desenhar() {
+  tab.innerHTML = '';
+  const pos = jogo.board();
+  const destinos = selecionada ? jogo.moves({ square: selecionada, verbose: true }).map(m => m.to) : [];
+  const ordem = meuLado === 'b' ? [...Array(8).keys()].reverse() : [...Array(8).keys()];
+  for (const i of ordem) for (const j of (meuLado === 'b' ? [...Array(8).keys()].reverse() : [...Array(8).keys()])) {
+    const casa = 'abcdefgh'[j] + (8 - i);
+    const div = document.createElement('div');
+    div.className = 'casa ' + ((i + j) % 2 ? 'escura' : 'clara');
+    if (casa === selecionada) div.classList.add('selecionada');
+    if (destinos.includes(casa)) div.classList.add('destino');
+    const p = pos[i][j];
+    if (p) { div.textContent = pecas[p.type]; div.classList.add(p.color === 'w' ? 'branca' : 'preta'); }
+    div.onclick = () => clicar(casa);
+    tab.appendChild(div);
+  }
+  atualizarStatus();
+}
+function atualizarStatus() {
+  if (fim) return;
+  if (!meuLado) { statusEl.textContent = `${nome1} x ${nome2} — escolha seu lado`; return; }
+  if (jogo.in_checkmate()) { statusEl.textContent = 'Xeque-mate! ' + (jogo.turn() === 'w' ? nome2 : nome1) + ' venceu 🏆'; fim = true; return; }
+  if (jogo.in_draw() || jogo.in_stalemate()) { statusEl.textContent = 'Empate!'; fim = true; return; }
+  const vez = jogo.turn() === meuLado ? 'Sua vez' : 'Vez do oponente';
+  statusEl.textContent = vez + (jogo.in_check() ? ' — XEQUE!' : '');
+}
+function clicar(casa) {
+  if (!meuLado || fim || jogo.turn() !== meuLado) return;
+  if (selecionada) {
+    const mov = jogo.move({ from: selecionada, to: casa, promotion: 'q' });
+    if (mov) {
+      selecionada = null;
+      publicar();
+      desenhar();
+      return;
+    }
+  }
+  const p = jogo.get(casa);
+  selecionada = p && p.color === meuLado ? casa : null;
+  desenhar();
+}
+const cliente = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+const topico = 'dncastrolab/xadrez/' + sala;
+cliente.on('connect', () => cliente.subscribe(topico));
+cliente.on('message', (t, msg) => {
+  try {
+    const d = JSON.parse(msg.toString());
+    if (d.fen && d.fen !== jogo.fen()) { jogo.load(d.fen); tempos = d.tempos; selecionada = null; desenhar(); }
+  } catch {}
+});
+function publicar() {
+  cliente.publish(topico, JSON.stringify({ fen: jogo.fen(), tempos }), { retain: true });
+}
+document.getElementById('btn-brancas').onclick = () => { meuLado = 'w'; document.getElementById('lado').remove(); desenhar(); };
+document.getElementById('btn-pretas').onclick = () => { meuLado = 'b'; document.getElementById('lado').remove(); desenhar(); };
+setInterval(() => {
+  const agora = Date.now();
+  const dt = (agora - ultimoTick) / 1000;
+  ultimoTick = agora;
+  if (!fim && meuLado && jogo.history().length) {
+    tempos[jogo.turn()] -= dt;
+    if (tempos[jogo.turn()] <= 0) {
+      tempos[jogo.turn()] = 0; fim = true;
+      statusEl.textContent = 'Tempo esgotado! ' + (jogo.turn() === 'w' ? nome2 : nome1) + ' venceu 🏆';
+    }
+  }
+  const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  document.getElementById('rel-b').textContent = '♔ ' + fmt(Math.max(0, tempos.w));
+  document.getElementById('rel-p').textContent = '♚ ' + fmt(Math.max(0, tempos.b));
+  document.getElementById('rel-b').classList.toggle('ativo', jogo.turn() === 'w');
+  document.getElementById('rel-p').classList.toggle('ativo', jogo.turn() === 'b');
+}, 250);
+desenhar();
+</script>
+</body>
+</html>
